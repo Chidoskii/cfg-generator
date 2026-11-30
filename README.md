@@ -164,3 +164,21 @@ An unsuccessful run returns a nonzero exit code.
 - Advanced language constructs such as classes, templates, and full preprocessor handling are outside the current implementation.
 - Graph generation requires Graphviz to be installed.
 - Some uncommon control-flow patterns may require additional parser or CFG validation support.
+
+## Interactive Google Colab Demonstration
+
+The CFG Generator can be executed directly in Google Colab
+without requiring a local Python or Graphviz installation.
+
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Chidoskii/cfg-generator/blob/main/notebooks/CFG_Generator_Demo.ipynb)
+
+The interactive notebook supports:
+
+- Custom C++ and Java function input
+- Example function selection
+- Graph optimization controls
+- Cyclomatic complexity calculation
+- Symbolic CFG decomposition
+- Structural graph validation
+- CFG visualization
+- PNG image downloads
