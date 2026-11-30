@@ -1028,5 +1028,46 @@ class TestCFGGenerator(unittest.TestCase):
         self.assertEqual(len(graph.nodes), 17)
         self.assertEqual(len(graph.edges), 23)
 
+class DecompositionTests(unittest.TestCase):
+    def test_structured_decomposition(self):
+        cases = (
+            ("int f(int x) { return x; }", "P1"),
+            ("void f() {}", "EMPTY"),
+            ("void f(int x) { if (x) x--; }", "D0(P1)"),
+            ("void f(int x) { if (x) x--; else x++; }", "D1(P1, P1)"),
+            (
+                "void f(int x) { while (x) { if (x > 1) x--; else x++; } }",
+                "D2(D1(P1, P1))",
+            ),
+            ("void f(int x) { do { x--; } while (x); }", "D3(P1)"),
+            ("void f(int x) { while (x) {} }", "D2"),
+            ("void f(int x) { for (; x; x--) {} }", "D2(P1)"),
+        )
+        for source, expected in cases:
+            for optimize in (True, False):
+                with self.subTest(source=source, optimize=optimize):
+                    graph = generate_cfg(source, optimize=optimize)
+                    original = (graph.entry_node, graph.nodes.copy(), graph.edges.copy())
+                    self.assertEqual(graph.decomposition_expression(), expected)
+                    self.assertEqual((graph.entry_node, graph.nodes, graph.edges), original)
+
+    def test_shared_short_circuit_branch_stays_inside_loop(self):
+        graph = generate_cfg(
+            "void f(int x) { while (x) { if (x > 1 && x < 4) x--; else x++; } }"
+        )
+        expression = graph.decomposition_expression()
+        self.assertTrue(expression.startswith("D2(G(entry="), expression)
+        self.assertEqual(expression.count("(decision)"), 2)
+        self.assertEqual(expression.count("False->"), 2)
+
+    def test_early_exit_from_loop_preserves_residual_edges(self):
+        graph = generate_cfg(
+            "int f(int x) { while (x) { if (x == 5) return x; x--; } return 0; }"
+        )
+        expression = graph.decomposition_expression()
+        self.assertTrue(expression.startswith("G(entry="), expression)
+        self.assertEqual(expression.count("(decision)"), 2)
+
+
 if __name__ == "__main__":
     unittest.main()

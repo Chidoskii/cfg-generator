@@ -47,6 +47,7 @@ def generate_graph(source, optimize=True):
         graph.cyclomatic_complexity()
     )
 
+    print("\nDecomposition Expression:", graph.decomposition_expression())
     return graph
 
 

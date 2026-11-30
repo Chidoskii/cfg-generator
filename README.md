@@ -15,6 +15,7 @@ The program analyzes a function, constructs its control flow graph, reduces unne
 - Short-circuit evaluation of Boolean conditions
 - CFG validation
 - Cyclomatic complexity calculation
+- Algebraic decomposition of the generated CFG
 - PNG graph visualization
 - Command-line interface
 - Error handling for invalid input
@@ -121,6 +122,23 @@ Where:
 - \(E\) = number of directed edges
 - \(N\) = number of vertices
 
+### Decomposition Expression
+
+The CLI prints a decomposition of the same CFG it visualizes. In Python,
+call `graph.decomposition_expression()` to get the expression as a string.
+
+- `P1` represents a straight-line CFG node, including a merged basic block.
+- `;` sequences terms. Parentheses enclose nested terms.
+- `D0` is an if-then, `D1` is an if-then-else, `D2` is a pre-test loop, and
+  `D3` is a post-test loop.
+- `G(...)` records a residual graph with its entry, exit, and labeled edges.
+  Shared short-circuit branches or early loop exits can produce this form.
+- `EMPTY` represents a function with no executable nodes. An empty loop
+  reduced to a condition with a self-edge is represented as `D2`.
+
+For example, `P1 ; D1(P1, P1) ; P1` represents a straight-line block,
+a two-arm branch, and another straight-line block.
+
 ## Testing
 
 The project includes automated unit tests.
@@ -131,7 +149,7 @@ Run the test suite:
 python -m unittest test_cfg -v
 ```
 
-The current regression suite contains 23 passing tests covering control structures, Boolean expressions, nesting, loop control, CFG validation, optimization-related behavior, and cyclomatic complexity.
+The regression suite covers control structures, Boolean expressions, nesting, loop control, CFG validation, basic-block optimization, cyclomatic complexity, and decomposition.
 
 ## Error Handling
 

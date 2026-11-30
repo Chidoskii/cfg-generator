@@ -1,3 +1,6 @@
+from decomposition import decomposition_expression
+
+
 class CFG:
     def __init__(self):
         self.nodes = {}
@@ -164,6 +167,14 @@ class CFG:
             self.edges = new_edges
             del self.nodes[node_id]
             del self.node_types[node_id]
+
+
+    def decomposition_expression(self):
+        """Return the algebraic decomposition of a valid control flow graph."""
+        errors = self.validate()
+        if errors:
+            raise ValueError("CFG validation failed:\n" + "\n".join(errors))
+        return decomposition_expression(self)
 
 
     def cyclomatic_complexity(self):
